@@ -56,6 +56,12 @@ public class InventoryServiceImpl implements InventoryService {
     public InventoryDto updateInventory(UpdateInventoryRequest request) {
         Inventory inventory = getInventoryOrThrow(request.productId());
 
+        if (request.quantity() < inventory.getReservedQuantity()) {
+            throw new InsufficientStockException(
+                    "Нельзя установить количество " + request.quantity() +
+                            " — уже зарезервировано " + inventory.getReservedQuantity());
+        }
+
         inventory.setQuantity(request.quantity());
 
         Inventory saved = inventoryRepository.save(inventory);
